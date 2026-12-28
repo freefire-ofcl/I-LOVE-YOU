@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Для Вари 🌸</title>
+<meta name="claude:search" content="Анимированная открытка для Вари: падающие лепестки, четыре коробки с подарками, музыка и тёплое послание о дружбе.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);background:#2a0f2e}
+*{box-sizing:inherit;margin:0;padding:0}
+body{background:linear-gradient(#1d0a27,#5b1f4e 55%,#c2557f);color:#fff0f5;font-family:Comfortaa,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.hero{min-height:100vh;min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font:700 clamp(5rem,28vw,12rem)/1.1 Caveat,cursive}
+h1 span{display:inline-block;opacity:0;color:#ffc2da;text-shadow:0 0 20px #ff5fa2,0 0 60px #ff5fa2}
+.go h1 span{animation:rise 1.4s cubic-bezier(.2,1.4,.4,1) forwards,float 3s ease-in-out 2.4s infinite}
+@keyframes rise{from{opacity:0;transform:translateY(60vh) rotate(25deg)}to{opacity:1;transform:none}}
+@keyframes float{50%{translate:0 -12px}}
+.hint{margin-top:1rem;font-size:.9rem;max-width:56vw;min-height:3em}
+.box{position:absolute;width:64px;height:58px;border:0;background:var(--c);border-radius:8px;cursor:pointer;animation:wiggle 3s infinite;box-shadow:0 0 25px var(--c)}
+.box::before{content:"";position:absolute;left:-5px;right:-5px;top:-10px;height:18px;border-radius:5px;background:var(--c);filter:brightness(1.2);transition:.5s}
+.box::after{content:"🎀";position:absolute;left:0;right:0;top:-28px;font-size:28px;transition:.5s}
+.box i{position:absolute;inset:8px 27px 0;background:#fff8;height:50px}
+.box.open{animation:none;opacity:.6}.box.open::before{transform:translate(-18px,-28px) rotate(-30deg)}.box.open::after{opacity:0}
+@keyframes wiggle{0%,70%,100%{rotate:0deg}75%,85%{rotate:-10deg;scale:1.1}80%,90%{rotate:10deg}}
+.b1{left:5%;top:16%;--c:#ff5c8a}.b2{right:5%;top:22%;--c:#a66bff;animation-delay:.7s}.b3{left:5%;bottom:16%;--c:#3fb8d8;animation-delay:1.4s}.b4{right:5%;bottom:12%;--c:#ff9d4d;animation-delay:2.1s}
+.ov{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#1d0a27e8;transition:.5s;padding:20px;cursor:pointer}
+.ov.off{opacity:0;visibility:hidden}
+.gift{font-size:8rem;animation:pop .9s cubic-bezier(.2,1.8,.4,1),float 2.5s 1s infinite}
+@keyframes pop{from{scale:0;rotate:-360deg}}
+.ov p{font:700 2.2rem Caveat,cursive;margin-top:1rem}
+.ov small{margin-top:2rem;opacity:.7}
+#start{z-index:8}#start .gift{animation:beat 1.2s infinite}
+@keyframes beat{15%,45%{scale:1.2}30%{scale:1}}
+.note{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{max-width:520px;background:#fff1;border:1px solid #ffc2da88;border-radius:28px 6px;padding:32px 22px;backdrop-filter:blur(6px);box-shadow:0 0 50px #ff5fa266}
+#msg{font:700 1.9rem/1.35 Caveat,cursive;min-height:12em;text-align:left}
+#snd{position:fixed;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:7;background:#fff2;border:0;color:#fff;border-radius:50%;width:44px;height:44px;font-size:20px}
+</style></head><body>
+<canvas id="c"></canvas>
+<button id="snd" aria-label="Музыка">🔊</button>
+<div class="ov" id="start" role="button" tabindex="0"><div class="gift">💌</div><p>Варя, это для тебя</p><small>Нажми, чтобы открыть</small></div>
+<section class="hero">
+<h1 aria-label="Варя"><span>В</span><span>а</span><span>р</span><span>я</span></h1>
+<div class="hint" id="hint">Открой все четыре подарка 🎁</div>
+<button class="box b1" aria-label="Подарок 1"><i></i></button>
+<button class="box b2" aria-label="Подарок 2"><i></i></button>
+<button class="box b3" aria-label="Подарок 3"><i></i></button>
+<button class="box b4" aria-label="Подарок 4"><i></i></button>
+</section>
+<section class="note"><div class="card"><p id="msg"></p></div></section>
+<div class="ov off" id="show" role="button" tabindex="0"><div class="gift" id="em"></div><p id="cap"></p><small>Нажми, чтобы закрыть</small></div>
+<script>
+const $=s=>document.querySelector(s),c=$('#c'),x=c.getContext('2d'),R=Math.random;
+let W,H,P=[],S=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();onresize=size;
+const petal=()=>({x:R()*W,y:-R()*H,s:5+R()*9,v:.6+R()*1.4,a:R()*7,h:325+R()*30,e:R()<.12?'💗':''});
+for(let i=0;i<70;i++)P.push(petal());
+function burst(px,py,n,e){for(let i=0;i<n;i++){const a=R()*7,v=2+R()*7;S.push({x:px,y:py,dx:Math.cos(a)*v,dy:Math.sin(a)*v-2,l:80,e:e[i%e.length]})}}
+(function draw(t){x.clearRect(0,0,W,H);
+for(const p of P){p.y+=p.v;p.x+=Math.sin(t/900+p.a);p.a+=.02;if(p.y>H+20)Object.assign(p,petal(),{y:-20});
+x.save();x.translate(p.x,p.y);x.rotate(p.a);
+if(p.e){x.font=p.s*1.6+'px serif';x.fillText(p.e,0,0)}else{x.scale(1,Math.abs(Math.cos(p.a*2))*.7+.3);x.fillStyle=`hsl(${p.h} 100% 78% / .85)`;x.beginPath();x.moveTo(0,-p.s);x.bezierCurveTo(p.s,-p.s,p.s,p.s/2,0,p.s);x.bezierCurveTo(-p.s,p.s/2,-p.s,-p.s,0,-p.s);x.fill()}x.restore()}
+S=S.filter(s=>s.l-->0);
+for(const s of S){s.x+=s.dx;s.y+=s.dy;s.dy+=.12;x.globalAlpha=s.l/80;x.font='22px serif';x.fillText(s.e,s.x,s.y)}x.globalAlpha=1;
+requestAnimationFrame(draw)})(0);
+let ac,on=true,n=0;
+function tone(f,d=0,v=.08){if(!ac||!on)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)}
+const mel=[523,659,784,988,880,784,659,587];
+function start(){if(document.body.classList.contains('go'))return;try{ac=new AudioContext;setInterval(()=>tone(mel[n++%8],0,.04),600)}catch(e){}
+$('#start').classList.add('off');document.body.classList.add('go');burst(W/2,H/2,60,['🌸','✨','💗']);
+document.querySelectorAll('h1 span').forEach((s,i)=>s.style.animationDelay=`${.3+i*.25}s,${2.4+i*.2}s`)}
+$('#start').onclick=start;$('#start').onkeydown=start;
+$('#snd').onclick=e=>{on=!on;e.target.textContent=on?'🔊':'🔇'};
+const G=[['💐','Букет цветов для тебя',['🌷','🌸','🌹']],['🍫','Сладкий шоколад',['🍫','🍬','✨']],['🎮','Игровая приставка',['🎮','⭐','👾']],['💄','Набор косметики',['💄','💅','💖']]];
+const opened=new Set;let done=false;
+document.querySelectorAll('.box').forEach((b,i)=>b.onclick=()=>{b.classList.add('open');opened.add(i);$('#em').textContent=G[i][0];$('#cap').textContent=G[i][1];
+const g=$('.gift#em');g.style.animation='none';g.offsetWidth;g.style.animation='';
+$('#show').classList.remove('off');burst(W/2,H/2,50,G[i][2]);[523,659,784,1047].forEach((f,k)=>tone(f,k*.1))});
+function close(){$('#show').classList.add('off');
+if(opened.size<4){$('#hint').textContent=`Открыто подарков: ${opened.size} из 4`;return}
+if(done)return;done=true;$('#hint').textContent='Листай вниз, там кое-что есть 👇';
+for(let k=0;k<7;k++)setTimeout(()=>burst(R()*W,R()*H*.6,45,['🌸','💖','✨']),k*350)}
+$('#show').onclick=close;$('#show').onkeydown=close;
+addEventListener('pointerdown',e=>{if(!e.target.closest('button,.ov'))burst(e.clientX,e.clientY,10,['💗','🌸'])});
+const text='Варя,\nпрости, достать настоящий шоколад из этих коробок не получилось! 😄 Зато дружба самая настоящая. Спасибо, что за такое короткое время ты стала такой хорошей подругой. Пусть твои дни будут такими же красивыми, как эти лепестки. 🌸';
+const chars=Array.from(text),m=$('#msg');m.style.whiteSpace='pre-wrap';
+new IntersectionObserver((en,o)=>{if(!en[0].isIntersecting)return;o.disconnect();let i=0;const id=setInterval(()=>{m.textContent=chars.slice(0,++i).join('');if(i>=chars.length){clearInterval(id);burst(W/2,H*.7,40,['💗','🌸'])}},55)},{threshold:.5}).observe($('.card'));
+</script></body></html>
